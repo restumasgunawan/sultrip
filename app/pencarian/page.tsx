@@ -1,63 +1,57 @@
-
 "use client";
 
-import { Suspense } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase";
 
-function HasilPencarian() {
-  const searchParams = useSearchParams();
+type Perjalanan = {
+  id: string; sopir: string; kendaraan: string; warna: string;
+  berangkat: string; harga: number; kursi: number;
+};
 
-  const asal = searchParams.get("asal");
-  const tujuan = searchParams.get("tujuan");
-  const tanggal = searchParams.get("tanggal");
+function Hasil() {
+  const params = useSearchParams();
+  const asal = params.get("asal");
+  const tujuan = params.get("tujuan");
+  const tanggal = params.get("tanggal");
+  const [daftar, setDaftar] = useState<Perjalanan[] | null>(null);
+  const [pesan, setPesan] = useState("");
+
+  useEffect(() => {
+    supabase
+      .rpc("cari_perjalanan", { p_asal: asal, p_tujuan: tujuan, p_tanggal: tanggal })
+      .then(({ data, error }) => {
+        if (error) setPesan(error.message);
+        else setDaftar(data ?? []);
+      });
+  }, [asal, tujuan, tanggal]);
 
   return (
-    <main className="min-h-screen bg-slate-50 p-6 md:p-16">
-      <div className="mx-auto max-w-5xl">
+    <main className="min-h-screen bg-slate-50 p-6 text-slate-900 md:p-16">
+      <div className="mx-auto max-w-3xl space-y-4">
+        <Link href="/" className="text-sm text-blue-700">← Ubah pencarian</Link>
+        <h1 className="text-2xl font-bold">{asal} → {tujuan}</h1>
+        <p className="text-sm text-slate-500">{tanggal}</p>
 
-        <h1 className="text-3xl font-bold text-blue-700">
-          SULTRIP.
-        </h1>
+        {pesan && <p className="text-red-600">{pesan}</p>}
+        {!pesan && daftar === null && <p>Mencari perjalanan...</p>}
+        {daftar?.length === 0 && <p>Belum ada perjalanan untuk rute dan tanggal ini.</p>}
 
-        <h2 className="mt-10 text-2xl font-bold">
-          Hasil Pencarian Perjalanan
-        </h2>
-
-        <div className="mt-6 rounded-2xl bg-white p-6 shadow-sm">
-          <p className="text-sm text-slate-500">
-            Lokasi Penjemputan
-          </p>
-          <p className="mt-1 font-bold">{asal}</p>
-
-          <p className="mt-5 text-sm text-slate-500">
-            Kota Tujuan
-          </p>
-          <p className="mt-1 font-bold">{tujuan}</p>
-
-          <p className="mt-5 text-sm text-slate-500">
-            Tanggal Keberangkatan
-          </p>
-          <p className="mt-1 font-bold">{tanggal}</p>
-        </div>
-
-        <div className="mt-8 rounded-2xl border border-dashed border-slate-300 p-10 text-center">
-          <h3 className="text-lg font-bold">
-            Belum Ada Perjalanan
-          </h3>
-
-          <p className="mt-2 text-sm text-slate-500">
-            Kami sedang menyiapkan daftar sopir travel
-            yang tersedia untuk rute perjalanan ini.
-          </p>
-        </div>
-
-        <button
-          onClick={() => window.history.back()}
-          className="mt-8 rounded-xl bg-blue-700 px-6 py-3 font-semibold text-white hover:bg-blue-800"
-        >
-          Kembali
-        </button>
-
+        {daftar?.map((p) => (
+          <div key={p.id} className="rounded-2xl bg-white p-6 shadow-sm">
+            <b className="text-lg">{p.sopir}</b>
+            <p className="text-sm text-slate-500">{p.kendaraan} · {p.warna}</p>
+            <p className="mt-3">
+              Berangkat {new Date(p.berangkat).toLocaleTimeString("id-ID", {
+                timeZone: "Asia/Makassar", hour: "2-digit", minute: "2-digit",
+              })} WITA · {p.kursi} kursi tersisa
+            </p>
+            <p className="mt-2 text-xl font-bold text-orange-500">
+              Rp{Number(p.harga).toLocaleString("id-ID")}
+            </p>
+          </div>
+        ))}
       </div>
     </main>
   );
@@ -65,8 +59,8 @@ function HasilPencarian() {
 
 export default function Pencarian() {
   return (
-    <Suspense fallback={<div className="p-10">Memuat hasil pencarian...</div>}>
-      <HasilPencarian />
+    <Suspense fallback={<div className="p-10">Memuat...</div>}>
+      <Hasil />
     </Suspense>
   );
 }
