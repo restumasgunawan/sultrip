@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import LocationInput from "@/components/LocationInput";
 export default function Home() {
   const router = useRouter();
   const cariPerjalanan = (
@@ -75,29 +76,8 @@ export default function Home() {
 
 
 <form onSubmit={cariPerjalanan} className="grid gap-5 md:grid-cols-4">
-  <div>
-    <label className="mb-2 block text-sm font-semibold">
-      Lokasi Penjemputan
-    </label>
-    <input
-      name="asal"
-      type="text"
-      placeholder="Masukkan lokasi jemput"
-      className="w-full rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm outline-none focus:border-blue-600"
-    />
-  </div>
-
-  <div>
-    <label className="mb-2 block text-sm font-semibold">
-      Kota Tujuan
-    </label>
-    <input
-      name="tujuan"
-      type="text"
-      placeholder="Masukkan kota tujuan"
-      className="w-full rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm outline-none focus:border-blue-600"
-    />
-  </div>
+<LocationInput name="asal" label="Kota Asal" placeholder="Ketik kota asal" />
+<LocationInput name="tujuan" label="Kota Tujuan" placeholder="Ketik kota tujuan" />
 
   <div>
     <label className="mb-2 block text-sm font-semibold">
