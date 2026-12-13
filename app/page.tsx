@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import LocationInput from "@/components/LocationInput";
+import Link from "next/link";
 export default function Home() {
   const router = useRouter();
   const cariPerjalanan = (
@@ -44,9 +45,9 @@ export default function Home() {
           <a href="#" className="hover:text-blue-700">Bantuan</a>
         </div>
 
-        <button className="rounded-xl bg-blue-700 px-6 py-3 text-sm font-semibold text-white hover:bg-blue-800">
-          Masuk
-        </button>
+       <Link href="/masuk" className="rounded-xl bg-blue-700 px-6 py-3 text-sm font-semibold text-white hover:bg-blue-800">
+  Masuk
+</Link>
       </nav>
 
       {/* HERO */}
