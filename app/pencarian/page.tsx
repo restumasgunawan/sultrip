@@ -36,17 +36,18 @@ function Hasil() {
 
         {pesan && <p className="text-red-600">{pesan}</p>}
         {!pesan && daftar === null && <p>Mencari perjalanan...</p>}
-        {daftar?.length === 0 && <p>Belum ada perjalanan untuk rute dan tanggal ini.</p>}
+        {daftar?.length === 0 && <p>Belum ada perjalanan dalam 7 hari ke depan.</p>}
 
         {daftar?.map((p) => (
           <div key={p.id} className="rounded-2xl bg-white p-6 shadow-sm">
             <b className="text-lg">{p.sopir}</b>
             <p className="text-sm text-slate-500">{p.kendaraan} · {p.warna}</p>
             <p className="mt-3">
-              Berangkat {new Date(p.berangkat).toLocaleTimeString("id-ID", {
-                timeZone: "Asia/Makassar", hour: "2-digit", minute: "2-digit",
-              })} WITA · {p.kursi} kursi tersisa
-            </p>
+  Berangkat {new Date(p.berangkat).toLocaleString("id-ID", {
+    timeZone: "Asia/Makassar", weekday: "long", day: "numeric",
+    month: "long", hour: "2-digit", minute: "2-digit",
+  })} WITA · {p.kursi} kursi tersisa
+</p>
             <p className="mt-2 text-xl font-bold text-orange-500">
               Rp{Number(p.harga).toLocaleString("id-ID")}
             </p>
