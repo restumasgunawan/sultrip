@@ -1,14 +1,16 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 
 export default function Masuk() {
+  const router = useRouter();
+  const [peran, setPeran] = useState<"Penumpang" | "Driver" | null>(null);
   const [daftar, setDaftar] = useState(false);
   const [akun, setAkun] = useState<string | null>(null);
   const [pesan, setPesan] = useState("");
-  const [proses, setProses] = useState(false);
 
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
@@ -20,26 +22,27 @@ export default function Masuk() {
   const kirim = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setPesan("");
-    setProses(true);
 
-    const data = new FormData(e.currentTarget);
-    const email = String(data.get("email"));
-    const password = String(data.get("password"));
+    const form = new FormData(e.currentTarget);
+    const email = String(form.get("email"));
+    const password = String(form.get("password"));
 
-    const { error } = daftar
+    const { data, error } = daftar
       ? await supabase.auth.signUp({
           email,
           password,
-          options: { data: { full_name: String(data.get("nama")) } },
+          options: { data: { full_name: String(form.get("nama")) } },
         })
       : await supabase.auth.signInWithPassword({ email, password });
 
-    if (error) setPesan(error.message);
-    setProses(false);
+    if (error) return setPesan(error.message);
+    if (!data.session) return setPesan("Cek email untuk konfirmasi, lalu masuk.");
+    router.push(peran === "Driver" ? "/driver" : "/");
   };
 
   const input = "w-full rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm";
-  const tombol = "w-full rounded-xl bg-blue-700 p-4 font-bold text-white";
+  const tombol = "block w-full rounded-xl bg-blue-700 p-4 text-center font-bold text-white";
+  const tombol2 = "block w-full rounded-xl bg-orange-500 p-4 text-center font-bold text-white";
 
   return (
     <main className="min-h-screen bg-slate-50 p-6 text-slate-900">
@@ -49,31 +52,33 @@ export default function Masuk() {
         {akun ? (
           <>
             <p>Kamu sudah masuk sebagai <b>{akun}</b></p>
-            <button onClick={() => supabase.auth.signOut()} className={tombol}>
+            <Link href="/" className={tombol}>Lanjut sebagai Penumpang</Link>
+            <Link href="/driver" className={tombol2}>Lanjut sebagai Driver</Link>
+            <button onClick={() => supabase.auth.signOut()} className="text-sm text-red-600">
               Keluar
             </button>
           </>
+        ) : !peran ? (
+          <>
+            <h1 className="text-2xl font-bold">Masuk sebagai</h1>
+            <button onClick={() => setPeran("Penumpang")} className={tombol}>Penumpang</button>
+            <button onClick={() => setPeran("Driver")} className={tombol2}>Driver</button>
+          </>
         ) : (
           <>
-            <h1 className="text-2xl font-bold">
-              {daftar ? "Daftar Akun" : "Masuk"}
-            </h1>
+            <h1 className="text-2xl font-bold">{daftar ? "Daftar" : "Masuk"} {peran}</h1>
             <form onSubmit={kirim} className="space-y-4">
-              {daftar && (
-                <input name="nama" placeholder="Nama lengkap" required className={input} />
-              )}
+              {daftar && <input name="nama" placeholder="Nama lengkap" required className={input} />}
               <input name="email" type="email" placeholder="Email" required className={input} />
               <input name="password" type="password" placeholder="Password (min. 8 karakter)" minLength={8} required className={input} />
-              <button disabled={proses} className={tombol}>
-                {proses ? "Memproses..." : daftar ? "Daftar" : "Masuk"}
-              </button>
+              <button className={tombol}>{daftar ? "Daftar" : "Masuk"}</button>
             </form>
             {pesan && <p className="text-sm text-red-600">{pesan}</p>}
-            <button
-              onClick={() => { setDaftar(!daftar); setPesan(""); }}
-              className="text-sm text-blue-700"
-            >
+            <button onClick={() => { setDaftar(!daftar); setPesan(""); }} className="block text-sm text-blue-700">
               {daftar ? "Sudah punya akun? Masuk" : "Belum punya akun? Daftar"}
+            </button>
+            <button onClick={() => { setPeran(null); setPesan(""); }} className="block text-sm text-slate-500">
+              Ganti pilihan
             </button>
           </>
         )}
