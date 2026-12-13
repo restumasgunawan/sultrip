@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import JadwalDriver from "@/components/JadwalDriver";
 
 const kolom = [
   ["p_nama", "Nama lengkap"],
@@ -78,6 +79,7 @@ export default function Driver() {
         )}
 
         {pesan && <p className="text-sm text-red-600">{pesan}</p>}
+        {status === "approved" && <JadwalDriver />}
       </div>
     </main>
   );
