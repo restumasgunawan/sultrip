@@ -45,9 +45,14 @@ export default function Home() {
           <a href="#" className="hover:text-blue-700">Bantuan</a>
         </div>
 
-       <Link href="/masuk" className="rounded-xl bg-blue-700 px-6 py-3 text-sm font-semibold text-white hover:bg-blue-800">
-  Masuk
-</Link>
+       <div className="flex items-center gap-2">
+  <Link href="/pesanan" className="px-3 py-3 text-sm font-semibold text-blue-700">
+    Pesanan Saya
+  </Link>
+  <Link href="/masuk" className="rounded-xl bg-blue-700 px-6 py-3 text-sm font-semibold text-white hover:bg-blue-800">
+    Masuk
+  </Link>
+</div>
       </nav>
 
       {/* HERO */}
