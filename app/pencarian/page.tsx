@@ -51,6 +51,9 @@ function Hasil() {
             <p className="mt-2 text-xl font-bold text-orange-500">
               Rp{Number(p.harga).toLocaleString("id-ID")}
             </p>
+            <Link href={`/pesan?id=${p.id}`} className="mt-4 inline-block rounded-xl bg-blue-700 px-6 py-3 font-semibold text-white">
+  Pilih Kursi
+</Link>
           </div>
         ))}
       </div>
