@@ -22,6 +22,7 @@ const label: Record<string, string> = {
   rejected: "Ditolak",
   cancelled: "Dibatalkan",
   completed: "Selesai",
+  expired: "Kedaluwarsa",
 };
 
 export default function PesananSaya() {

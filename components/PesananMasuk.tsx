@@ -10,7 +10,12 @@ type Pesanan = {
 };
 
 const label: Record<string, string> = {
-  pending: "Menunggu", approved: "Disetujui", rejected: "Ditolak",
+  pending: "Menunggu",
+  approved: "Disetujui",
+  rejected: "Ditolak",
+  cancelled: "Dibatalkan",
+  completed: "Selesai",
+  expired: "Kedaluwarsa",
 };
 
 export default function PesananMasuk() {
