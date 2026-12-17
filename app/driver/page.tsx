@@ -17,6 +17,8 @@ const kolom = [
   ["p_warna", "Warna"],
 ];
 
+type Awal = Record<string, string>;
+
 const teks: Record<string, string> = {
   memuat: "Memuat...",
   keluar: "Kamu belum masuk.",
@@ -28,6 +30,8 @@ const teks: Record<string, string> = {
 export default function Driver() {
   const [status, setStatus] = useState("memuat");
   const [pesan, setPesan] = useState("");
+  const [alasan, setAlasan] = useState("");
+  const [awal, setAwal] = useState<Awal>({});
 
   useEffect(() => {
     const cek = async () => {
@@ -36,12 +40,37 @@ export default function Driver() {
 
       const { data, error } = await supabase
         .from("driver_verifications")
-        .select("status")
+        .select("status, rejection_reason")
         .eq("driver_id", session.user.id)
         .maybeSingle();
 
       if (error) return setPesan(terjemahkan(error.message));
-      setStatus(data ? data.status : "form");
+      if (!data) return setStatus("form");
+
+      setStatus(data.status);
+      if (data.status === "rejected") {
+        setAlasan(data.rejection_reason ?? "");
+        const [{ data: profil }, { data: kendaraan }] = await Promise.all([
+          supabase.from("profiles").select("full_name, phone").eq("id", session.user.id).maybeSingle(),
+          supabase
+            .from("vehicles")
+            .select("vehicle_type, brand, model, plate_number, color, seat_capacity")
+            .eq("driver_id", session.user.id)
+            .order("created_at", { ascending: false })
+            .limit(1)
+            .maybeSingle(),
+        ]);
+        setAwal({
+          p_nama: profil?.full_name ?? "",
+          p_hp: profil?.phone ?? "",
+          p_jenis: kendaraan?.vehicle_type ?? "",
+          p_merek: kendaraan?.brand ?? "",
+          p_model: kendaraan?.model ?? "",
+          p_plat: kendaraan?.plate_number ?? "",
+          p_warna: kendaraan?.color ?? "",
+          p_kursi: kendaraan ? String(kendaraan.seat_capacity) : "",
+        });
+      }
     };
     cek();
   }, []);
@@ -66,16 +95,41 @@ export default function Driver() {
         <Link href="/masuk" className="text-sm text-blue-700">← Kembali</Link>
         <h1 className="text-2xl font-bold">Halaman Driver</h1>
 
-        {status === "form" ? (
-          <form onSubmit={kirim} className="space-y-3">
-            {kolom.map(([name, label]) => (
-              <input key={name} name={name} placeholder={label} required className={input} />
-            ))}
-            <input name="p_kursi" type="number" min={1} max={20} placeholder="Jumlah kursi penumpang" required className={input} />
-            <button className="w-full rounded-xl bg-orange-500 p-4 font-bold text-white">
-              Daftar sebagai Driver
-            </button>
-          </form>
+        {status === "form" || status === "rejected" ? (
+          <>
+            {status === "rejected" && (
+              <div className="space-y-1 rounded-xl bg-red-50 p-4 text-sm text-red-700">
+                <b>Pendaftaranmu belum disetujui.</b>
+                {alasan && <p>Alasan: {alasan}</p>}
+                <p>Perbaiki data di bawah, lalu kirim ulang.</p>
+              </div>
+            )}
+            <form key={Object.values(awal).join("|")} onSubmit={kirim} className="space-y-3">
+              {kolom.map(([name, label]) => (
+                <input
+                  key={name}
+                  name={name}
+                  placeholder={label}
+                  defaultValue={awal[name] ?? ""}
+                  required
+                  className={input}
+                />
+              ))}
+              <input
+                name="p_kursi"
+                type="number"
+                min={1}
+                max={20}
+                placeholder="Jumlah kursi penumpang"
+                defaultValue={awal.p_kursi ?? ""}
+                required
+                className={input}
+              />
+              <button className="w-full rounded-xl bg-orange-500 p-4 font-bold text-white">
+                {status === "rejected" ? "Kirim ulang pendaftaran" : "Daftar sebagai Driver"}
+              </button>
+            </form>
+          </>
         ) : (
           <p>{teks[status]}</p>
         )}
