@@ -2,34 +2,35 @@
 
 import { useRouter } from "next/navigation";
 import LocationInput from "@/components/LocationInput";
-import Link from "next/link";
+import MenuAkun from "@/components/MenuAkun";
+
 export default function Home() {
   const router = useRouter();
-  const cariPerjalanan = (
-  event: React.FormEvent<HTMLFormElement>
-) => {
-  event.preventDefault();
 
-  const data = new FormData(event.currentTarget);
+  const cariPerjalanan = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
 
-  const asal = data.get("asal")?.toString();
-  const tujuan = data.get("tujuan")?.toString();
-  const tanggal = data.get("tanggal")?.toString();
+    const data = new FormData(event.currentTarget);
 
-  if (!asal || !tujuan || !tanggal) {
-    alert("Lengkapi semua data perjalanan!");
-    return;
-  }
+    const asal = data.get("asal")?.toString();
+    const tujuan = data.get("tujuan")?.toString();
+    const tanggal = data.get("tanggal")?.toString();
 
-  if (asal.toLowerCase() === tujuan.toLowerCase()) {
-    alert("Kota asal dan tujuan tidak boleh sama!");
-    return;
-  }
+    if (!asal || !tujuan || !tanggal) {
+      alert("Lengkapi semua data perjalanan!");
+      return;
+    }
 
-  router.push(
-    `/pencarian?asal=${encodeURIComponent(asal)}&tujuan=${encodeURIComponent(tujuan)}&tanggal=${tanggal}`
-  );
-};
+    if (asal.toLowerCase() === tujuan.toLowerCase()) {
+      alert("Kota asal dan tujuan tidak boleh sama!");
+      return;
+    }
+
+    router.push(
+      `/pencarian?asal=${encodeURIComponent(asal)}&tujuan=${encodeURIComponent(tujuan)}&tanggal=${tanggal}`
+    );
+  };
+
   return (
     <main className="min-h-screen bg-slate-50 text-slate-900">
       {/* NAVBAR */}
@@ -38,14 +39,14 @@ export default function Home() {
           SULTRIP<span className="text-orange-500">.</span>
         </h1>
 
-       <div className="flex items-center gap-2">
-  <Link href="/pesanan" className="px-3 py-3 text-sm font-semibold text-blue-700">
-    Pesanan Saya
-  </Link>
-  <Link href="/masuk" className="rounded-xl bg-blue-700 px-6 py-3 text-sm font-semibold text-white hover:bg-blue-800">
-    Masuk
-  </Link>
-</div>
+        <div className="hidden items-center gap-8 text-sm font-medium md:flex">
+          <a href="#" className="text-blue-700">Beranda</a>
+          <a href="#" className="hover:text-blue-700">Cara Kerja</a>
+          <a href="#" className="hover:text-blue-700">Tentang Kami</a>
+          <a href="#" className="hover:text-blue-700">Bantuan</a>
+        </div>
+
+        <MenuAkun />
       </nav>
 
       {/* HERO */}
@@ -73,37 +74,32 @@ export default function Home() {
               Mau pergi ke mana hari ini?
             </h3>
 
+            <form onSubmit={cariPerjalanan} className="grid gap-5 md:grid-cols-4">
+              <LocationInput name="asal" label="Kota Asal" placeholder="Ketik kota asal" />
+              <LocationInput name="tujuan" label="Kota Tujuan" placeholder="Ketik kota tujuan" />
 
-<form onSubmit={cariPerjalanan} className="grid gap-5 md:grid-cols-4">
-<LocationInput name="asal" label="Kota Asal" placeholder="Ketik kota asal" />
-<LocationInput name="tujuan" label="Kota Tujuan" placeholder="Ketik kota tujuan" />
+              <div>
+                <label className="mb-2 block text-sm font-semibold">
+                  Tanggal Berangkat
+                </label>
+                <input
+                  type="date"
+                  name="tanggal"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm outline-none focus:border-blue-600"
+                />
+              </div>
 
-  <div>
-    <label className="mb-2 block text-sm font-semibold">
-      Tanggal Berangkat
-    </label>
-    <input
-      type="date"
-      name="tanggal"
-      required
-      onFocus={(e) => {
-        // Tanggal hari ini menurut WITA
-        e.currentTarget.min = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Makassar" });
-      }}
-      className="w-full rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm outline-none focus:border-blue-600"
-    />
-  </div>
+              <div className="flex items-end">
+                <button
+                  type="submit"
+                  className="w-full rounded-xl bg-orange-500 p-4 font-bold text-white transition hover:bg-orange-600"
+                >
+                  Cari Perjalanan
+                </button>
+              </div>
+            </form>
+          </div>
 
-  <div className="flex items-end">
-    <button
-      type="submit"
-      className="w-full rounded-xl bg-orange-500 p-4 font-bold text-white transition hover:bg-orange-600"
-    >
-      Cari Perjalanan
-    </button>
-  </div>
-</form>
-</div>
           {/* INFORMATION */}
           <div className="mt-10 grid gap-5 md:grid-cols-3">
             <div className="rounded-2xl bg-white p-6 shadow-sm">

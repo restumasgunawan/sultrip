@@ -1,19 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
-import { pesanError } from "@/lib/pesanError";
 
-function FormMasuk() {
+// Ambil tujuan setelah masuk dari ?next=. Hanya alamat di dalam website yang diizinkan.
+function ambilTujuan(): string | null {
+  const p = new URLSearchParams(window.location.search).get("next");
+  return p && p.startsWith("/") && !p.startsWith("//") ? p : null;
+}
+
+export default function Masuk() {
   const router = useRouter();
-  const tujuanAsal = useSearchParams().get("lanjut");
-  // Hanya terima alamat halaman pemesanan, supaya tidak bisa diarahkan ke situs lain
-  const lanjut = tujuanAsal?.startsWith("/pesan?") ? tujuanAsal : null;
-  const [peran, setPeran] = useState<"Penumpang" | "Driver" | null>(
-    lanjut ? "Penumpang" : null
-  );
+  const [peran, setPeran] = useState<"Penumpang" | "Driver" | null>(null);
   const [daftar, setDaftar] = useState(false);
   const [akun, setAkun] = useState<string | null>(null);
   const [pesan, setPesan] = useState("");
@@ -41,9 +41,9 @@ function FormMasuk() {
         })
       : await supabase.auth.signInWithPassword({ email, password });
 
-    if (error) return setPesan(pesanError(error));
+    if (error) return setPesan(error.message);
     if (!data.session) return setPesan("Cek email untuk konfirmasi, lalu masuk.");
-    router.push(lanjut ?? (peran === "Driver" ? "/driver" : "/"));
+    router.push(ambilTujuan() ?? (peran === "Driver" ? "/driver" : "/"));
   };
 
   const input = "w-full rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm";
@@ -58,12 +58,10 @@ function FormMasuk() {
         {akun ? (
           <>
             <p>Kamu sudah masuk sebagai <b>{akun}</b></p>
-            <Link href={lanjut ?? "/"} className={tombol}>
-              {lanjut ? "Lanjutkan pemesanan" : "Lanjut sebagai Penumpang"}
-            </Link>
+            <button onClick={() => router.push(ambilTujuan() ?? "/")} className={tombol}>
+              Lanjut sebagai Penumpang
+            </button>
             <Link href="/driver" className={tombol2}>Lanjut sebagai Driver</Link>
-            <Link href="/profil" className="block text-sm text-blue-700">Profil saya</Link>
-            <Link href="/notifikasi" className="block text-sm text-blue-700">Notifikasi</Link>
             <button onClick={() => supabase.auth.signOut()} className="text-sm text-red-600">
               Keluar
             </button>
@@ -84,23 +82,21 @@ function FormMasuk() {
               <button className={tombol}>{daftar ? "Daftar" : "Masuk"}</button>
             </form>
             {pesan && <p className="text-sm text-red-600">{pesan}</p>}
-            {!daftar && <Link href="/lupa-password" className="block text-sm text-blue-700">Lupa password?</Link>}
-            <button onClick={() => { setDaftar(!daftar); setPesan(""); }} className="block text-sm text-blue-700">
+            <button
+              onClick={() => { setDaftar(!daftar); setPesan(""); }}
+              className="block text-sm text-blue-700"
+            >
               {daftar ? "Sudah punya akun? Masuk" : "Belum punya akun? Daftar"}
             </button>
-            <button onClick={() => { setPeran(null); setPesan(""); }} className="block text-sm text-slate-500">
+            <button
+              onClick={() => { setPeran(null); setPesan(""); }}
+              className="block text-sm text-slate-500"
+            >
               Ganti pilihan
             </button>
           </>
         )}
       </div>
     </main>
-  );
-}
-export default function Masuk() {
-  return (
-    <Suspense fallback={<div className="p-10">Memuat...</div>}>
-      <FormMasuk />
-    </Suspense>
   );
 }
