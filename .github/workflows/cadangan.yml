@@ -1,0 +1,36 @@
+name: Cadangan database
+
+on:
+  schedule:
+    - cron: "0 19 * * *" # 03.00 WITA setiap hari
+  workflow_dispatch: # bisa dijalankan manual dari tab Actions
+
+jobs:
+  cadangan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Cadangkan struktur dan data
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          set -euo pipefail
+          mkdir cadangan
+          # Skema public + data public
+          docker run --rm postgres:17 pg_dump "$DB_URL" \
+            --schema=public --no-owner --no-privileges \
+            > cadangan/public.sql
+          # Data akun (email dan password terenkripsi)
+          docker run --rm postgres:17 pg_dump "$DB_URL" \
+            --data-only --no-owner \
+            --table=auth.users --table=auth.identities \
+            > cadangan/auth.sql
+          test -s cadangan/public.sql
+          test -s cadangan/auth.sql
+          ls -l cadangan
+
+      - name: Simpan hasil cadangan
+        uses: actions/upload-artifact@v4
+        with:
+          name: cadangan-${{ github.run_id }}
+          path: cadangan/
+          retention-days: 30
