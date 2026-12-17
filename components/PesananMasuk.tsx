@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
-import { pesanError } from "@/lib/pesanError";
+import { terjemahkan } from "@/lib/pesan-error";
 
 type Pesanan = {
   id: string; kode: string; penumpang: string; hp: string | null;
@@ -22,11 +22,10 @@ const label: Record<string, string> = {
 export default function PesananMasuk() {
   const [daftar, setDaftar] = useState<Pesanan[]>([]);
   const [pesan, setPesan] = useState("");
-  const [prosesId, setProsesId] = useState<string | null>(null);
 
   const muat = () =>
     supabase.rpc("pesanan_masuk").then(({ data, error }) => {
-      if (error) setPesan(pesanError(error));
+      if (error) setPesan(terjemahkan(error.message));
       else setDaftar(data ?? []);
     });
 
@@ -37,13 +36,11 @@ export default function PesananMasuk() {
   const jawab = async (id: string, setuju: boolean) => {
     if (!setuju && !window.confirm("Tolak pesanan ini?")) return;
     setPesan("");
-    setProsesId(id);
     const { error } = await supabase.rpc("jawab_pesanan", {
       p_booking: id, p_setuju: setuju,
     });
-    if (error) setPesan(pesanError(error));
-    await muat();
-    setProsesId(null);
+    if (error) setPesan(terjemahkan(error.message));
+    muat();
   };
 
   return (
@@ -64,10 +61,10 @@ export default function PesananMasuk() {
 
           {p.status === "pending" && (
             <div className="flex gap-2 pt-2">
-              <button disabled={prosesId === p.id} onClick={() => jawab(p.id, true)} className="disabled:opacity-50 flex-1 rounded-xl bg-blue-700 p-3 font-bold text-white">
+              <button onClick={() => jawab(p.id, true)} className="flex-1 rounded-xl bg-blue-700 p-3 font-bold text-white">
                 Setujui
               </button>
-              <button disabled={prosesId === p.id} onClick={() => jawab(p.id, false)} className="disabled:opacity-50 flex-1 rounded-xl border border-red-500 p-3 font-bold text-red-600">
+              <button onClick={() => jawab(p.id, false)} className="flex-1 rounded-xl border border-red-500 p-3 font-bold text-red-600">
                 Tolak
               </button>
             </div>
