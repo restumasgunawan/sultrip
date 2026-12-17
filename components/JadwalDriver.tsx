@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import LocationInput from "@/components/LocationInput";
 import { supabase } from "@/lib/supabase";
+import { terjemahkan } from "@/lib/pesan-error";
 
 type Jadwal = {
   id: string;
@@ -27,7 +28,7 @@ export default function JadwalDriver() {
 
   const muat = () =>
     supabase.rpc("jadwal_saya").then(({ data, error }) => {
-      if (error) setPesan(error.message);
+      if (error) setPesan(terjemahkan(error.message));
       else setDaftar(data ?? []);
     });
 
@@ -48,7 +49,7 @@ export default function JadwalDriver() {
       p_kursi: Number(f.get("kursi")),
     });
     setProses(false);
-    if (error) return setPesan(error.message);
+    if (error) return setPesan(terjemahkan(error.message));
     setPesan("Jadwal tersimpan.");
     muat();
   };
@@ -67,11 +68,11 @@ export default function JadwalDriver() {
     setProsesId(id);
     const { error } = await supabase.rpc(aksi, { p_trip: id });
     setProsesId(null);
-    if (error) return setPesan(error.message);
+    if (error) return setPesan(terjemahkan(error.message));
     muat();
   };
 
-  const input = "w-full rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm";
+  const input = "w-full rounded-xl border border-slate-200 bg-slate-50 p-4 text-base md:text-sm";
 
   return (
     <div className="space-y-4">

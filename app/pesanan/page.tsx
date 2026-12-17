@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { terjemahkan } from "@/lib/pesan-error";
 
 type Pesanan = {
   id: string;
@@ -36,7 +37,7 @@ export default function PesananSaya() {
     } = await supabase.auth.getSession();
     if (!session) return setPesan("Kamu belum masuk.");
     const { data, error } = await supabase.rpc("pesanan_saya");
-    if (error) return setPesan(error.message);
+    if (error) return setPesan(terjemahkan(error.message));
     setDaftar(data ?? []);
     setPesan(data?.length ? "" : "Belum ada pesanan.");
   };
@@ -55,12 +56,12 @@ export default function PesananSaya() {
       p_booking: id,
     });
     setProsesId(null);
-    if (error) return setPesan(error.message);
+    if (error) return setPesan(terjemahkan(error.message));
     muat();
   };
 
   return (
-    <main className="min-h-screen bg-slate-50 p-6 text-slate-900">
+    <main className="min-h-screen bg-slate-50 p-4 text-slate-900 md:p-6">
       <div className="mx-auto max-w-md space-y-4">
         <Link href="/" className="text-sm text-blue-700">
           ← Beranda

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { terjemahkan } from "@/lib/pesan-error";
 
 type Pesanan = {
   id: string; kode: string; penumpang: string; hp: string | null;
@@ -24,7 +25,7 @@ export default function PesananMasuk() {
 
   const muat = () =>
     supabase.rpc("pesanan_masuk").then(({ data, error }) => {
-      if (error) setPesan(error.message);
+      if (error) setPesan(terjemahkan(error.message));
       else setDaftar(data ?? []);
     });
 
@@ -38,7 +39,7 @@ export default function PesananMasuk() {
     const { error } = await supabase.rpc("jawab_pesanan", {
       p_booking: id, p_setuju: setuju,
     });
-    if (error) setPesan(error.message);
+    if (error) setPesan(terjemahkan(error.message));
     muat();
   };
 
