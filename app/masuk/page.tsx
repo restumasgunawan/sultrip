@@ -83,6 +83,9 @@ export default function Masuk() {
               <button className={tombol}>{daftar ? "Daftar" : "Masuk"}</button>
             </form>
             {pesan && <p className="text-sm text-red-600">{pesan}</p>}
+            {!daftar && (
+              <Link href="/lupa-password" className="block text-sm text-blue-700">Lupa password?</Link>
+            )}
             <button
               onClick={() => { setDaftar(!daftar); setPesan(""); }}
               className="block text-sm text-blue-700"
