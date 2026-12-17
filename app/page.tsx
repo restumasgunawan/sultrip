@@ -38,13 +38,6 @@ export default function Home() {
           SULTRIP<span className="text-orange-500">.</span>
         </h1>
 
-        <div className="hidden items-center gap-8 text-sm font-medium md:flex">
-          <a href="#" className="text-blue-700">Beranda</a>
-          <a href="#" className="hover:text-blue-700">Cara Kerja</a>
-          <a href="#" className="hover:text-blue-700">Tentang Kami</a>
-          <a href="#" className="hover:text-blue-700">Bantuan</a>
-        </div>
-
        <div className="flex items-center gap-2">
   <Link href="/pesanan" className="px-3 py-3 text-sm font-semibold text-blue-700">
     Pesanan Saya
@@ -92,6 +85,11 @@ export default function Home() {
     <input
       type="date"
       name="tanggal"
+      required
+      onFocus={(e) => {
+        // Tanggal hari ini menurut WITA
+        e.currentTarget.min = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Makassar" });
+      }}
       className="w-full rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm outline-none focus:border-blue-600"
     />
   </div>

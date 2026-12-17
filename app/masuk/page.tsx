@@ -1,13 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { pesanError } from "@/lib/pesanError";
 
-export default function Masuk() {
+function FormMasuk() {
   const router = useRouter();
-  const [peran, setPeran] = useState<"Penumpang" | "Driver" | null>(null);
+  const tujuanAsal = useSearchParams().get("lanjut");
+  // Hanya terima alamat halaman pemesanan, supaya tidak bisa diarahkan ke situs lain
+  const lanjut = tujuanAsal?.startsWith("/pesan?") ? tujuanAsal : null;
+  const [peran, setPeran] = useState<"Penumpang" | "Driver" | null>(
+    lanjut ? "Penumpang" : null
+  );
   const [daftar, setDaftar] = useState(false);
   const [akun, setAkun] = useState<string | null>(null);
   const [pesan, setPesan] = useState("");
@@ -35,9 +41,9 @@ export default function Masuk() {
         })
       : await supabase.auth.signInWithPassword({ email, password });
 
-    if (error) return setPesan(error.message);
+    if (error) return setPesan(pesanError(error));
     if (!data.session) return setPesan("Cek email untuk konfirmasi, lalu masuk.");
-    router.push(peran === "Driver" ? "/driver" : "/");
+    router.push(lanjut ?? (peran === "Driver" ? "/driver" : "/"));
   };
 
   const input = "w-full rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm";
@@ -52,7 +58,9 @@ export default function Masuk() {
         {akun ? (
           <>
             <p>Kamu sudah masuk sebagai <b>{akun}</b></p>
-            <Link href="/" className={tombol}>Lanjut sebagai Penumpang</Link>
+            <Link href={lanjut ?? "/"} className={tombol}>
+              {lanjut ? "Lanjutkan pemesanan" : "Lanjut sebagai Penumpang"}
+            </Link>
             <Link href="/driver" className={tombol2}>Lanjut sebagai Driver</Link>
             <button onClick={() => supabase.auth.signOut()} className="text-sm text-red-600">
               Keluar
@@ -84,5 +92,12 @@ export default function Masuk() {
         )}
       </div>
     </main>
+  );
+}
+export default function Masuk() {
+  return (
+    <Suspense fallback={<div className="p-10">Memuat...</div>}>
+      <FormMasuk />
+    </Suspense>
   );
 }

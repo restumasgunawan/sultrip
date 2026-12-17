@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import LocationInput from "@/components/LocationInput";
 import { supabase } from "@/lib/supabase";
+import { pesanError } from "@/lib/pesanError";
 
 type Jadwal = {
   id: string;
@@ -27,7 +28,7 @@ export default function JadwalDriver() {
 
   const muat = () =>
     supabase.rpc("jadwal_saya").then(({ data, error }) => {
-      if (error) setPesan(error.message);
+      if (error) setPesan(pesanError(error));
       else setDaftar(data ?? []);
     });
 
@@ -48,7 +49,7 @@ export default function JadwalDriver() {
       p_kursi: Number(f.get("kursi")),
     });
     setProses(false);
-    if (error) return setPesan(error.message);
+    if (error) return setPesan(pesanError(error));
     setPesan("Jadwal tersimpan.");
     muat();
   };
@@ -67,7 +68,7 @@ export default function JadwalDriver() {
     setProsesId(id);
     const { error } = await supabase.rpc(aksi, { p_trip: id });
     setProsesId(null);
-    if (error) return setPesan(error.message);
+    if (error) return setPesan(pesanError(error));
     muat();
   };
 
@@ -95,6 +96,7 @@ export default function JadwalDriver() {
           name="kursi"
           type="number"
           min={1}
+          max={20}
           placeholder="Kursi yang ditawarkan"
           required
           onWheel={(e) => e.currentTarget.blur()}
@@ -135,7 +137,7 @@ export default function JadwalDriver() {
             <div className="flex gap-2 pt-2">
               <button
                 type="button"
-                disabled={prosesId === j.id}
+                disabled={prosesId === j.id || new Date(j.berangkat) > new Date()}
                 onClick={() => kelola(j.id, "selesaikan_jadwal")}
                 className="flex-1 rounded-xl bg-blue-700 p-2.5 font-bold text-white disabled:opacity-50"
               >

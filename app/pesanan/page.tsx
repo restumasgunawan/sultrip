@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { pesanError } from "@/lib/pesanError";
 
 type Pesanan = {
   id: string;
@@ -36,7 +37,7 @@ export default function PesananSaya() {
     } = await supabase.auth.getSession();
     if (!session) return setPesan("Kamu belum masuk.");
     const { data, error } = await supabase.rpc("pesanan_saya");
-    if (error) return setPesan(error.message);
+    if (error) return setPesan(pesanError(error));
     setDaftar(data ?? []);
     setPesan(data?.length ? "" : "Belum ada pesanan.");
   };
@@ -55,7 +56,7 @@ export default function PesananSaya() {
       p_booking: id,
     });
     setProsesId(null);
-    if (error) return setPesan(error.message);
+    if (error) return setPesan(pesanError(error));
     muat();
   };
 

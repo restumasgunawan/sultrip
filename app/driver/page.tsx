@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { pesanError } from "@/lib/pesanError";
 import JadwalDriver from "@/components/JadwalDriver";
 import PesananMasuk from "@/components/PesananMasuk";
 
@@ -21,12 +22,13 @@ const teks: Record<string, string> = {
   keluar: "Kamu belum masuk.",
   pending: "Pendaftaran terkirim. Menunggu persetujuan admin.",
   approved: "Akun driver kamu sudah aktif.",
-  rejected: "Pendaftaran kamu ditolak.",
+  rejected: "Pendaftaran kamu ditolak. Perbaiki data lalu kirim ulang.",
 };
 
 export default function Driver() {
   const [status, setStatus] = useState("memuat");
   const [pesan, setPesan] = useState("");
+  const [alasan, setAlasan] = useState("");
 
   useEffect(() => {
     const cek = async () => {
@@ -35,11 +37,12 @@ export default function Driver() {
 
       const { data, error } = await supabase
         .from("driver_verifications")
-        .select("status")
+        .select("status, rejection_reason")
         .eq("driver_id", session.user.id)
         .maybeSingle();
 
-      if (error) return setPesan(error.message);
+      if (error) return setPesan(pesanError(error));
+      setAlasan(data?.rejection_reason ?? "");
       setStatus(data ? data.status : "form");
     };
     cek();
@@ -53,7 +56,7 @@ export default function Driver() {
       ...isi,
       p_kursi: Number(isi.p_kursi),
     });
-    if (error) return setPesan(error.message);
+    if (error) return setPesan(pesanError(error));
     setStatus("pending");
   };
 
@@ -65,8 +68,9 @@ export default function Driver() {
         <Link href="/masuk" className="text-sm text-blue-700">← Kembali</Link>
         <h1 className="text-2xl font-bold">Halaman Driver</h1>
 
-        {status === "form" ? (
+        {status === "form" || status === "rejected" ? (
           <form onSubmit={kirim} className="space-y-3">
+            {status === "rejected" && <p className="text-sm">{teks.rejected}{alasan && ` Alasan: ${alasan}`}</p>}
             {kolom.map(([name, label]) => (
               <input key={name} name={name} placeholder={label} required className={input} />
             ))}

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { pesanError } from "@/lib/pesanError";
 
 type Perjalanan = {
   id: string; sopir: string; kendaraan: string; warna: string;
@@ -22,7 +23,7 @@ function Hasil() {
     supabase
       .rpc("cari_perjalanan", { p_asal: asal, p_tujuan: tujuan, p_tanggal: tanggal })
       .then(({ data, error }) => {
-        if (error) setPesan(error.message);
+        if (error) setPesan(pesanError(error));
         else setDaftar(data ?? []);
       });
   }, [asal, tujuan, tanggal]);
@@ -36,7 +37,7 @@ function Hasil() {
 
         {pesan && <p className="text-red-600">{pesan}</p>}
         {!pesan && daftar === null && <p>Mencari perjalanan...</p>}
-        {daftar?.length === 0 && <p>Belum ada perjalanan dalam 7 hari ke depan.</p>}
+        {daftar?.length === 0 && <p>Belum ada perjalanan di tanggal ini. Coba tanggal lain.</p>}
 
         {daftar?.map((p) => (
           <div key={p.id} className="rounded-2xl bg-white p-6 shadow-sm">

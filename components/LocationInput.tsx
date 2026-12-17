@@ -26,7 +26,7 @@ export default function LocationInput({ name, label, placeholder }: Props) {
   }, [teks, daftar]);
 
   const hasil = daftar.filter((l) =>
-    l.name.toLowerCase().startsWith(teks.toLowerCase())
+    l.name.toLowerCase().includes(teks.toLowerCase())
   );
 
   const ubah = (nilai: string) => {
