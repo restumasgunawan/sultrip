@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
-import { terjemahkan } from "@/lib/pesan-error";
 
 // Ambil tujuan setelah masuk dari ?next=. Hanya alamat di dalam website yang diizinkan.
 function ambilTujuan(): string | null {
@@ -42,7 +41,7 @@ export default function Masuk() {
         })
       : await supabase.auth.signInWithPassword({ email, password });
 
-    if (error) return setPesan(terjemahkan(error.message));
+    if (error) return setPesan(error.message);
     if (!data.session) return setPesan("Cek email untuk konfirmasi, lalu masuk.");
     router.push(ambilTujuan() ?? (peran === "Driver" ? "/driver" : "/"));
   };

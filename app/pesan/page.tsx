@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
-import { terjemahkan } from "@/lib/pesan-error";
 
 type Kursi = { nomor: number; terisi: boolean; gender: string | null };
 
@@ -24,7 +23,7 @@ function Pesan() {
         return setPesan("Kamu perlu masuk sebagai penumpang untuk memesan.");
       }
       const { data, error } = await supabase.rpc("denah_kursi", { p_trip: id });
-      if (error) return setPesan(terjemahkan(error.message));
+      if (error) return setPesan(error.message);
       setKursi(data);
       setPesan(data.length ? "" : "Jadwal tidak tersedia.");
     };
@@ -49,7 +48,7 @@ function Pesan() {
     const { data, error } = await supabase.rpc("pesan_kursi", {
       p_trip: id, p_kursi: daftar, p_alamat: f.get("alamat"), p_hp: f.get("hp"),
     });
-    if (error) return setPesan(terjemahkan(error.message));
+    if (error) return setPesan(error.message);
     setKode(data);
   };
 
