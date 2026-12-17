@@ -62,6 +62,7 @@ function FormMasuk() {
               {lanjut ? "Lanjutkan pemesanan" : "Lanjut sebagai Penumpang"}
             </Link>
             <Link href="/driver" className={tombol2}>Lanjut sebagai Driver</Link>
+            <Link href="/profil" className="block text-sm text-blue-700">Profil saya</Link>
             <button onClick={() => supabase.auth.signOut()} className="text-sm text-red-600">
               Keluar
             </button>

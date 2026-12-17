@@ -18,13 +18,23 @@ function Hasil() {
   const tanggal = params.get("tanggal");
   const [daftar, setDaftar] = useState<Perjalanan[] | null>(null);
   const [pesan, setPesan] = useState("");
+  const [rating, setRating] = useState<Record<string, string>>({});
 
   useEffect(() => {
     supabase
       .rpc("cari_perjalanan", { p_asal: asal, p_tujuan: tujuan, p_tanggal: tanggal })
-      .then(({ data, error }) => {
-        if (error) setPesan(pesanError(error));
-        else setDaftar(data ?? []);
+      .then(async ({ data, error }) => {
+        if (error) return setPesan(pesanError(error));
+        const hasil: Perjalanan[] = data ?? [];
+        const { data: nilai } = await supabase.rpc("rating_jadwal", {
+          p_trips: hasil.map((p) => p.id),
+        });
+        setRating(Object.fromEntries(
+          (nilai ?? []).map((n: { trip_id: string; rata: number; jumlah: number }) => [
+            n.trip_id, `★ ${n.rata} (${n.jumlah} ulasan)`,
+          ])
+        ));
+        setDaftar(hasil);
       });
   }, [asal, tujuan, tanggal]);
 
@@ -42,6 +52,7 @@ function Hasil() {
         {daftar?.map((p) => (
           <div key={p.id} className="rounded-2xl bg-white p-6 shadow-sm">
             <b className="text-lg">{p.sopir}</b>
+            {rating[p.id] && <p className="text-sm font-semibold text-orange-500">{rating[p.id]}</p>}
             <p className="text-sm text-slate-500">{p.kendaraan} · {p.warna}</p>
             <p className="mt-3">
   Berangkat {new Date(p.berangkat).toLocaleString("id-ID", {

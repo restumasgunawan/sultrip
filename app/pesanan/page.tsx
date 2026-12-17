@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import FormUlasan from "@/components/FormUlasan";
 import { pesanError } from "@/lib/pesanError";
 
 type Pesanan = {
@@ -29,6 +30,7 @@ const label: Record<string, string> = {
 export default function PesananSaya() {
   const [daftar, setDaftar] = useState<Pesanan[]>([]);
   const [pesan, setPesan] = useState("Memuat...");
+  const [rating, setRating] = useState<Record<string, number>>({});
   const [prosesId, setProsesId] = useState<string | null>(null);
 
   const muat = async () => {
@@ -38,6 +40,10 @@ export default function PesananSaya() {
     if (!session) return setPesan("Kamu belum masuk.");
     const { data, error } = await supabase.rpc("pesanan_saya");
     if (error) return setPesan(pesanError(error));
+    const { data: ulasan } = await supabase.rpc("ulasan_saya");
+    setRating(Object.fromEntries(
+      (ulasan ?? []).map((u: { booking_id: string; rating: number }) => [u.booking_id, u.rating])
+    ));
     setDaftar(data ?? []);
     setPesan(data?.length ? "" : "Belum ada pesanan.");
   };
@@ -89,6 +95,12 @@ export default function PesananSaya() {
             <p>
               {p.kode} · Rp{Number(p.total).toLocaleString("id-ID")}
             </p>
+            {p.status === "completed" &&
+              (rating[p.id] ? (
+                <p>Rating kamu: {"★".repeat(rating[p.id])}</p>
+              ) : (
+                <FormUlasan bookingId={p.id} selesai={muat} />
+              ))}
             {(p.status === "pending" || p.status === "approved") && (
               <button
                 onClick={() => batalkan(p.id)}
