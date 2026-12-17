@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import LocationInput from "@/components/LocationInput";
 import MenuAkun from "@/components/MenuAkun";
@@ -131,7 +132,11 @@ export default function Home() {
 
       {/* FOOTER */}
       <footer className="border-t border-slate-200 px-6 py-8 text-center text-sm text-slate-500">
-        © 2026 SULTRIP. Menghubungkan perjalanan di seluruh Sulawesi.
+        <p>© 2026 SULTRIP. Menghubungkan perjalanan di seluruh Sulawesi.</p>
+        <p className="mt-2 space-x-4">
+          <Link href="/syarat" className="hover:text-blue-700">Syarat Layanan</Link>
+          <Link href="/privasi" className="hover:text-blue-700">Kebijakan Privasi</Link>
+        </p>
       </footer>
     </main>
   );
