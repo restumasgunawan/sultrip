@@ -26,7 +26,7 @@ export default function LocationInput({ name, label, placeholder }: Props) {
   }, [teks, daftar]);
 
   const hasil = daftar.filter((l) =>
-    l.name.toLowerCase().includes(teks.toLowerCase())
+    l.name.toLowerCase().startsWith(teks.toLowerCase())
   );
 
   const ubah = (nilai: string) => {
@@ -48,7 +48,7 @@ export default function LocationInput({ name, label, placeholder }: Props) {
         onChange={(e) => ubah(e.target.value)}
         onFocus={() => setBuka(true)}
         onBlur={() => setBuka(false)}
-        className="w-full rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm outline-none focus:border-blue-600"
+        className="w-full rounded-xl border border-slate-200 bg-slate-50 p-4 text-base md:text-sm outline-none focus:border-blue-600"
       />
       {buka && hasil.length > 0 && (
         <ul className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-xl border border-slate-200 bg-white shadow-lg">

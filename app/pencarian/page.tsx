@@ -29,10 +29,10 @@ function Hasil() {
   }, [asal, tujuan, tanggal]);
 
   return (
-    <main className="min-h-screen bg-slate-50 p-6 text-slate-900 md:p-16">
+    <main className="min-h-screen bg-slate-50 p-4 text-slate-900 md:p-16">
       <div className="mx-auto max-w-3xl space-y-4">
         <Link href="/" className="text-sm text-blue-700">← Ubah pencarian</Link>
-        <h1 className="text-2xl font-bold">{asal} → {tujuan}</h1>
+        <h1 className="break-words text-xl font-bold md:text-2xl">{asal} → {tujuan}</h1>
         <p className="text-sm text-slate-500">{tanggal}</p>
 
         {pesan && <p className="text-red-600">{pesan}</p>}
@@ -40,7 +40,7 @@ function Hasil() {
         {daftar?.length === 0 && <p>Belum ada perjalanan dalam 7 hari ke depan.</p>}
 
         {daftar?.map((p) => (
-          <div key={p.id} className="rounded-2xl bg-white p-6 shadow-sm">
+          <div key={p.id} className="rounded-2xl bg-white p-5 shadow-sm md:p-6">
             <b className="text-lg">{p.sopir}</b>
             <p className="text-sm text-slate-500">{p.kendaraan} · {p.warna}</p>
             <p className="mt-3">
@@ -52,7 +52,7 @@ function Hasil() {
             <p className="mt-2 text-xl font-bold text-orange-500">
               Rp{Number(p.harga).toLocaleString("id-ID")}
             </p>
-            <Link href={`/pesan?id=${p.id}`} className="mt-4 inline-block rounded-xl bg-blue-700 px-6 py-3 font-semibold text-white">
+            <Link href={`/pesan?id=${p.id}`} className="mt-4 block rounded-xl bg-blue-700 px-6 py-3 text-center font-semibold text-white">
   Pilih Kursi
 </Link>
           </div>

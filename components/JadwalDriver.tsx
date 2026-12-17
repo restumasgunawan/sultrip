@@ -72,7 +72,7 @@ export default function JadwalDriver() {
     muat();
   };
 
-  const input = "w-full rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm";
+  const input = "w-full rounded-xl border border-slate-200 bg-slate-50 p-4 text-base md:text-sm";
 
   return (
     <div className="space-y-4">

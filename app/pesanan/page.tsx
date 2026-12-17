@@ -61,7 +61,7 @@ export default function PesananSaya() {
   };
 
   return (
-    <main className="min-h-screen bg-slate-50 p-6 text-slate-900">
+    <main className="min-h-screen bg-slate-50 p-4 text-slate-900 md:p-6">
       <div className="mx-auto max-w-md space-y-4">
         <Link href="/" className="text-sm text-blue-700">
           ← Beranda

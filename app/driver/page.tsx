@@ -58,11 +58,11 @@ export default function Driver() {
     setStatus("pending");
   };
 
-  const input = "w-full rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm";
+  const input = "w-full rounded-xl border border-slate-200 bg-slate-50 p-4 text-base md:text-sm";
 
   return (
-    <main className="min-h-screen bg-slate-50 p-6 text-slate-900">
-      <div className="mx-auto mt-10 max-w-md space-y-4 rounded-3xl bg-white p-8 shadow-xl">
+    <main className="min-h-screen bg-slate-50 p-4 text-slate-900 md:p-6">
+      <div className="mx-auto mt-6 md:mt-10 max-w-md space-y-4 rounded-3xl bg-white p-5 md:p-8 shadow-xl">
         <Link href="/masuk" className="text-sm text-blue-700">← Kembali</Link>
         <h1 className="text-2xl font-bold">Halaman Driver</h1>
 
