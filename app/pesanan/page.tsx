@@ -13,6 +13,8 @@ type Pesanan = {
   rute: string;
   berangkat: string;
   kursi: string | null;
+  alamat_jemput: string | null;
+  alamat_tujuan: string | null;
   total: number;
   status: string;
 };
@@ -67,6 +69,12 @@ export default function PesananSaya() {
           ← Beranda
         </Link>
         <h1 className="text-2xl font-bold">Pesanan Saya</h1>
+
+        {/* P3: Keterangan pembayaran langsung ke driver */}
+        <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+          Pembayaran dilakukan langsung ke driver (tidak dibayar melalui website).
+        </p>
+
         {pesan && <p className="text-sm text-red-600">{pesan}</p>}
         {daftar.map((p) => (
           <div
@@ -86,6 +94,8 @@ export default function PesananSaya() {
             </p>
             {p.hp_sopir && <p>HP driver: {p.hp_sopir}</p>}
             {p.kursi && <p>Kursi: {p.kursi}</p>}
+            {p.alamat_jemput && <p>Jemput: {p.alamat_jemput}</p>}
+            {p.alamat_tujuan && <p>Antar: {p.alamat_tujuan}</p>}
             <p>
               {p.kode} · Rp{Number(p.total).toLocaleString("id-ID")}
             </p>

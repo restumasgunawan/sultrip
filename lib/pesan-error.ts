@@ -21,6 +21,12 @@ export function terjemahkan(pesan: string | null | undefined): string {
   if (pesan.startsWith("For security purposes")) {
     return "Terlalu sering mencoba. Tunggu beberapa saat lalu coba lagi.";
   }
+  if (
+    pesan.includes("booking_seats_trip_id_seat_number_key") ||
+    (pesan.includes("duplicate key") && pesan.includes("booking_seats"))
+  ) {
+    return "Kursi yang kamu pilih sudah dipesan penumpang lain. Silakan pilih kursi lain.";
+  }
   if (pesan.includes("duplicate key") && pesan.includes("phone")) {
     return "Nomor HP ini sudah dipakai akun lain.";
   }
