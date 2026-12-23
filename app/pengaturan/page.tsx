@@ -26,6 +26,15 @@ export default function Pengaturan() {
   const [hp, setHp] = useState("");
   const [kendaraan, setKendaraan] = useState<Kendaraan | null>(null);
 
+  const [jenis, setJenis] = useState("");
+  const [merek, setMerek] = useState("");
+  const [model, setModel] = useState("");
+  const [warna, setWarna] = useState("");
+  const [kursi, setKursi] = useState("");
+  const [pesanMobil, setPesanMobil] = useState("");
+  const [suksesMobil, setSuksesMobil] = useState("");
+  const [simpanMobil, setSimpanMobil] = useState(false);
+
   const [pesanProfil, setPesanProfil] = useState("");
   const [suksesProfil, setSuksesProfil] = useState("");
   const [simpanProfil, setSimpanProfil] = useState(false);
@@ -71,10 +80,19 @@ export default function Pengaturan() {
           .from("vehicles")
           .select("vehicle_type, brand, model, plate_number, color, seat_capacity")
           .eq("driver_id", session.user.id)
+          .eq("is_active", true)
           .order("created_at", { ascending: false })
           .limit(1)
           .maybeSingle();
-        setKendaraan((mobil as Kendaraan) ?? null);
+        if (mobil) {
+          const m = mobil as Kendaraan;
+          setKendaraan(m);
+          setJenis(m.vehicle_type);
+          setMerek(m.brand);
+          setModel(m.model);
+          setWarna(m.color ?? "");
+          setKursi(String(m.seat_capacity));
+        }
       }
 
       setMemuat(false);
@@ -90,8 +108,8 @@ export default function Pengaturan() {
     setSuksesProfil("");
 
     const hpBersih = hp.trim();
-    if (hpBersih && !/^[0-9+\-\s]{8,18}$/.test(hpBersih)) {
-      setPesanProfil("Format nomor HP tidak valid. Gunakan angka (8–18 karakter).");
+    if (hpBersih && !/^[0-9+\-\s()]{8,18}$/.test(hpBersih)) {
+      setPesanProfil("Format nomor HP tidak valid. Gunakan angka (contoh: 081234567890).");
       return;
     }
 
@@ -105,13 +123,19 @@ export default function Pengaturan() {
         return;
       }
 
+      // K5: driver yang sudah disetujui hanya memperbarui nomor HP (nama dikunci di server)
+      const payload =
+        role === "driver"
+          ? { phone: hpBersih || null, updated_at: new Date().toISOString() }
+          : {
+              full_name: nama.trim(),
+              phone: hpBersih || null,
+              updated_at: new Date().toISOString(),
+            };
+
       const { error } = await supabase
         .from("profiles")
-        .update({
-          full_name: nama.trim(),
-          phone: hpBersih || null,
-          updated_at: new Date().toISOString(),
-        })
+        .update(payload)
         .eq("id", session.user.id);
 
       if (error) {
@@ -119,9 +143,38 @@ export default function Pengaturan() {
         return;
       }
 
-      setSuksesProfil("Profil dan nomor HP berhasil disimpan.");
+      setSuksesProfil(
+        role === "driver"
+          ? "Nomor HP / WhatsApp berhasil disimpan."
+          : "Profil dan nomor HP berhasil disimpan."
+      );
     } finally {
       setSimpanProfil(false);
+    }
+  };
+
+  const perbaruiKendaraan = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (simpanMobil) return;
+    setPesanMobil("");
+    setSuksesMobil("");
+
+    setSimpanMobil(true);
+    try {
+      const { error } = await supabase.rpc("ubah_kendaraan", {
+        p_jenis: jenis.trim(),
+        p_merek: merek.trim(),
+        p_model: model.trim(),
+        p_warna: warna.trim(),
+        p_kursi: Number(kursi),
+      });
+      if (error) {
+        setPesanMobil(terjemahkan(error.message));
+        return;
+      }
+      setSuksesMobil("Data kendaraan berhasil diperbarui.");
+    } finally {
+      setSimpanMobil(false);
     }
   };
 
@@ -188,7 +241,7 @@ export default function Pengaturan() {
   };
 
   const input =
-    "w-full rounded-xl border border-slate-200 bg-slate-50 p-4 text-base text-slate-900 placeholder:text-slate-400 md:text-sm";
+    "w-full rounded-xl border border-slate-200 bg-slate-50 p-4 text-base text-slate-900 placeholder:text-slate-400 disabled:bg-slate-200 disabled:text-slate-500 md:text-sm";
 
   return (
     <main className="min-h-screen bg-slate-50 text-slate-900">
@@ -240,9 +293,15 @@ export default function Pengaturan() {
                     value={nama}
                     onChange={(e) => setNama(e.target.value)}
                     placeholder="Nama lengkap kamu"
+                    disabled={role === "driver"}
                     required
                     className={input}
                   />
+                  {role === "driver" && (
+                    <span className="block text-[11px] font-normal text-slate-500">
+                      Nama driver yang sudah disetujui tidak dapat diubah sendiri. Hubungi admin untuk perubahan identitas.
+                    </span>
+                  )}
                 </label>
 
                 <label className="block space-y-1 text-sm font-semibold">
@@ -271,22 +330,77 @@ export default function Pengaturan() {
                   {simpanProfil ? "Menyimpan..." : "Simpan Profil & Nomor HP"}
                 </button>
               </form>
-
-              {role === "driver" && kendaraan && (
-                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-700">
-                  <p className="font-bold text-slate-900">Kendaraan Terdaftar</p>
-                  <p className="mt-1">
-                    {kendaraan.brand} {kendaraan.model} ({kendaraan.vehicle_type})
-                    {kendaraan.color ? ` · ${kendaraan.color}` : ""}
-                  </p>
-                  <p>
-                    Plat: <b>{kendaraan.plate_number}</b> · Kapasitas: {kendaraan.seat_capacity} kursi
-                  </p>
-                </div>
-              )}
             </section>
 
-            {/* 2. GANTI EMAIL */}
+            {/* 2. D6: UBAH DATA KENDARAAN (KHUSUS DRIVER) */}
+            {role === "driver" && kendaraan && (
+              <section className="space-y-4 rounded-3xl bg-white p-6 shadow-sm">
+                <div>
+                  <h2 className="text-lg font-bold">Data Kendaraan</h2>
+                  <p className="text-xs text-slate-500">
+                    Nomor polisi terdaftar: <b>{kendaraan.plate_number}</b> (hubungi admin untuk mengubah plat nomor).
+                  </p>
+                </div>
+
+                <form onSubmit={perbaruiKendaraan} className="space-y-3">
+                  <input
+                    value={jenis}
+                    onChange={(e) => setJenis(e.target.value)}
+                    placeholder="Jenis kendaraan (misal: MPV)"
+                    required
+                    className={input}
+                  />
+                  <input
+                    value={merek}
+                    onChange={(e) => setMerek(e.target.value)}
+                    placeholder="Merek (misal: Toyota)"
+                    required
+                    className={input}
+                  />
+                  <input
+                    value={model}
+                    onChange={(e) => setModel(e.target.value)}
+                    placeholder="Model (misal: Avanza)"
+                    required
+                    className={input}
+                  />
+                  <input
+                    value={warna}
+                    onChange={(e) => setWarna(e.target.value)}
+                    placeholder="Warna"
+                    required
+                    className={input}
+                  />
+                  <input
+                    type="number"
+                    min={1}
+                    max={20}
+                    value={kursi}
+                    onChange={(e) => setKursi(e.target.value)}
+                    placeholder="Jumlah kursi penumpang"
+                    required
+                    className={input}
+                  />
+
+                  {pesanMobil && (
+                    <p className="rounded-xl bg-red-50 p-3 text-xs text-red-700">{pesanMobil}</p>
+                  )}
+                  {suksesMobil && (
+                    <p className="rounded-xl bg-green-50 p-3 text-xs text-green-800">{suksesMobil}</p>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={simpanMobil}
+                    className="w-full rounded-xl bg-blue-700 p-3.5 text-sm font-bold text-white hover:bg-blue-800 disabled:opacity-60"
+                  >
+                    {simpanMobil ? "Menyimpan..." : "Simpan Data Kendaraan"}
+                  </button>
+                </form>
+              </section>
+            )}
+
+            {/* 3. GANTI EMAIL */}
             <section className="space-y-4 rounded-3xl bg-white p-6 shadow-sm">
               <div>
                 <h2 className="text-lg font-bold">Ganti Email</h2>
@@ -322,7 +436,7 @@ export default function Pengaturan() {
               </form>
             </section>
 
-            {/* 3. GANTI PASSWORD */}
+            {/* 4. GANTI PASSWORD */}
             <section className="space-y-4 rounded-3xl bg-white p-6 shadow-sm">
               <div>
                 <h2 className="text-lg font-bold">Ganti Password</h2>
@@ -368,7 +482,7 @@ export default function Pengaturan() {
               </form>
             </section>
 
-            {/* 4. LAINNYA & KELUAR */}
+            {/* 5. LAINNYA & KELUAR */}
             <section className="space-y-2 rounded-3xl bg-white p-6 text-sm shadow-sm">
               <h2 className="mb-2 text-lg font-bold">Lainnya</h2>
               <Link
