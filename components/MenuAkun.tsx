@@ -66,22 +66,59 @@ export default function MenuAkun({
   };
 
   if (status === "memuat") {
-    return <div className="h-11 w-24" aria-hidden />;
-  }
-
-  if (status === "tamu") {
-    return (
-      <Link
-        href="/masuk"
-        className="rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800 md:px-6 md:py-3"
-      >
-        Masuk
-      </Link>
-    );
+    return <div className="h-10 w-24" aria-hidden />;
   }
 
   const itemKelas =
     "block w-full rounded-xl px-4 py-2.5 text-left text-sm font-medium text-slate-700 transition hover:bg-slate-100 hover:text-blue-700";
+
+  // U2: tamu juga punya menu ⋮ di HP agar Cara Kerja, Tentang Kami, dan Bantuan tetap bisa diakses
+  if (status === "tamu") {
+    return (
+      <div ref={menuRef} className="relative flex items-center gap-2">
+        <Link
+          href="/masuk"
+          className="rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800 md:px-6 md:py-3"
+        >
+          Masuk
+        </Link>
+
+        <button
+          type="button"
+          aria-label="Buka menu navigasi"
+          aria-expanded={buka}
+          onClick={() => setBuka((v) => !v)}
+          className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-xl font-bold text-slate-700 shadow-sm transition hover:bg-slate-100 md:hidden"
+        >
+          ⋮
+        </button>
+
+        {buka && (
+          <div
+            role="menu"
+            className="absolute right-0 top-12 z-50 w-52 space-y-1 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl md:hidden"
+          >
+            <Link href="/#cara-kerja" onClick={() => setBuka(false)} className={itemKelas}>
+              Cara Kerja
+            </Link>
+            <Link href="/#tentang" onClick={() => setBuka(false)} className={itemKelas}>
+              Tentang Kami
+            </Link>
+            <Link href="/#bantuan" onClick={() => setBuka(false)} className={itemKelas}>
+              Bantuan
+            </Link>
+            <div className="my-1 border-t border-slate-100" />
+            <Link href="/syarat" onClick={() => setBuka(false)} className={itemKelas}>
+              Syarat Layanan
+            </Link>
+            <Link href="/privasi" onClick={() => setBuka(false)} className={itemKelas}>
+              Kebijakan Privasi
+            </Link>
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div ref={menuRef} className="relative flex items-center gap-2">
@@ -117,67 +154,45 @@ export default function MenuAkun({
 
           {status === "driver" ? (
             <>
-              <Link
-                href="/driver/pesanan"
-                onClick={() => setBuka(false)}
-                className={itemKelas}
-              >
+              <Link href="/driver/pesanan" onClick={() => setBuka(false)} className={itemKelas}>
                 Pesanan Masuk
               </Link>
-              <Link
-                href="/driver/jadwal"
-                onClick={() => setBuka(false)}
-                className={itemKelas}
-              >
+              <Link href="/driver/jadwal" onClick={() => setBuka(false)} className={itemKelas}>
                 Jadwal Saya
               </Link>
-              <Link
-                href="/driver/buat-jadwal"
-                onClick={() => setBuka(false)}
-                className={itemKelas}
-              >
+              <Link href="/driver/buat-jadwal" onClick={() => setBuka(false)} className={itemKelas}>
                 Buat Jadwal Baru
               </Link>
-              <Link
-                href="/driver"
-                onClick={() => setBuka(false)}
-                className={itemKelas}
-              >
+              <Link href="/driver" onClick={() => setBuka(false)} className={itemKelas}>
                 Dasbor Driver Lengkap
               </Link>
             </>
           ) : (
-            <Link
-              href="/pesanan"
-              onClick={() => setBuka(false)}
-              className={itemKelas}
-            >
-              Pesanan Saya
-            </Link>
+            <>
+              <Link href="/pesanan" onClick={() => setBuka(false)} className={itemKelas}>
+                Pesanan Saya
+              </Link>
+              <Link href="/#cara-kerja" onClick={() => setBuka(false)} className={itemKelas}>
+                Cara Kerja
+              </Link>
+              <Link href="/#tentang" onClick={() => setBuka(false)} className={itemKelas}>
+                Tentang Kami
+              </Link>
+              <Link href="/#bantuan" onClick={() => setBuka(false)} className={itemKelas}>
+                Bantuan
+              </Link>
+            </>
           )}
 
           <div className="my-1 border-t border-slate-100" />
 
-          <Link
-            href="/pengaturan"
-            onClick={() => setBuka(false)}
-            className={itemKelas}
-          >
+          <Link href="/pengaturan" onClick={() => setBuka(false)} className={itemKelas}>
             Pengaturan Akun
           </Link>
-
-          <Link
-            href="/syarat"
-            onClick={() => setBuka(false)}
-            className={itemKelas}
-          >
+          <Link href="/syarat" onClick={() => setBuka(false)} className={itemKelas}>
             Syarat Layanan
           </Link>
-          <Link
-            href="/privasi"
-            onClick={() => setBuka(false)}
-            className={itemKelas}
-          >
+          <Link href="/privasi" onClick={() => setBuka(false)} className={itemKelas}>
             Kebijakan Privasi
           </Link>
 
