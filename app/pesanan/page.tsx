@@ -28,6 +28,13 @@ const label: Record<string, string> = {
   expired: "Kedaluwarsa",
 };
 
+function formatWa(nomor: string) {
+  const bersih = nomor.replace(/[^0-9]/g, "");
+  if (bersih.startsWith("0")) return `62${bersih.slice(1)}`;
+  if (bersih.startsWith("62")) return bersih;
+  return `62${bersih}`;
+}
+
 export default function PesananSaya() {
   const [daftar, setDaftar] = useState<Pesanan[]>([]);
   const [pesan, setPesan] = useState("Memuat...");
@@ -92,7 +99,31 @@ export default function PesananSaya() {
             <p>
               {p.sopir} · {p.kendaraan}
             </p>
-            {p.hp_sopir && <p>HP driver: {p.hp_sopir}</p>}
+            {p.hp_sopir && (
+              <div className="space-y-2 py-1">
+                <p>
+                  HP driver: <b>{p.hp_sopir}</b>
+                </p>
+                <div className="flex gap-2">
+                  <a
+                    href={`tel:${p.hp_sopir.replace(/\s+/g, "")}`}
+                    className="flex-1 rounded-xl border border-blue-600 py-2 text-center text-xs font-bold text-blue-700 hover:bg-blue-50"
+                  >
+                    Telepon Driver
+                  </a>
+                  <a
+                    href={`https://wa.me/${formatWa(p.hp_sopir)}?text=${encodeURIComponent(
+                      `Halo ${p.sopir}, saya penumpang SULTRIP kode pesanan ${p.kode} (${p.rute}).`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 rounded-xl bg-green-600 py-2 text-center text-xs font-bold text-white hover:bg-green-700"
+                  >
+                    Chat WhatsApp
+                  </a>
+                </div>
+              </div>
+            )}
             {p.kursi && <p>Kursi: {p.kursi}</p>}
             {p.alamat_jemput && <p>Jemput: {p.alamat_jemput}</p>}
             {p.alamat_tujuan && <p>Antar: {p.alamat_tujuan}</p>}
