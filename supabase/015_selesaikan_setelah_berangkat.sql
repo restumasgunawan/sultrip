@@ -38,6 +38,10 @@ begin
     raise exception 'Jadwal baru bisa diselesaikan setelah jam berangkat';
   end if;
 
+  -- Kedaluwarsakan pesanan pending terlebih dahulu; fungsi ini menyimpan
+  -- riwayat kursi dan mengembalikan kursi yang belum dikonfirmasi.
+  perform public.tandai_kedaluwarsa();
+
   update public.trips
   set status = 'completed', updated_at = now()
   where id = p_trip;
@@ -46,16 +50,5 @@ begin
   set status = 'completed', updated_at = now()
   where trip_id = p_trip
     and status = 'approved';
-
-  delete from public.booking_seats
-  where booking_id in (
-    select id from public.bookings
-    where trip_id = p_trip and status = 'pending'
-  );
-
-  update public.bookings
-  set status = 'rejected', updated_at = now()
-  where trip_id = p_trip
-    and status = 'pending';
 end;
 $$;
