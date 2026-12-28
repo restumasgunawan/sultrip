@@ -435,6 +435,9 @@ begin
     raise exception 'Jadwal baru bisa diselesaikan setelah jam berangkat';
   end if;
 
+  -- Expire pending bookings first; keep seat history and release their seats.
+  perform public.tandai_kedaluwarsa();
+
   update public.trips
   set status = 'completed', updated_at = now()
   where id = p_trip;
@@ -443,29 +446,6 @@ begin
   set status = 'completed', updated_at = now()
   where trip_id = p_trip
     and status = 'approved';
-
-  update public.bookings b
-  set status = 'rejected',
-      seat_history = coalesce(
-        b.seat_history,
-        (
-          select string_agg(s.seat_number || ' (' || coalesce(s.passenger_gender, '-') || ')', ', ' order by
-            case when s.seat_number ~ '^\d+$' then s.seat_number::int else 9999 end,
-            s.seat_number
-          )
-          from public.booking_seats s
-          where s.booking_id = b.id
-        )
-      ),
-      updated_at = now()
-  where b.trip_id = p_trip
-    and b.status = 'pending';
-
-  delete from public.booking_seats
-  where booking_id in (
-    select id from public.bookings
-    where trip_id = p_trip and status = 'rejected'
-  );
 end;
 $$;
 
